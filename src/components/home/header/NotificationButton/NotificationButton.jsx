@@ -12,7 +12,6 @@ import {
 } from "../../../../store/slices/uiSlice";
 import IMAGES from "../../../../assets/images";
 import useIsMobile from "../../../../hooks/useIsMobile";
-import {useTranslation} from "react-i18next";
 
 const notifications = [
  {
@@ -77,7 +76,6 @@ const NotificationButton = ({
  const dispatch = useAppDispatch();
  const isMobile = useIsMobile(1024);
  const {openDropdown, isSidebarOpen} = useAppSelector((state) => state.ui);
- const {t} = useTranslation();
 
  const handleToggle = () => {
   if (openDropdown === "notifications") {
@@ -148,15 +146,13 @@ const NotificationButton = ({
          src={IMAGES.NotificationIcon}
          alt=""
         />
-        <span>{t("notifications.title")}</span>
+        <span>Notifications</span>
        </div>
        <div className="panel-actions">
         <button type="button new-notification !text-[#7AC753] btn-text">
-         {t("notifications.new")}
+         New
         </button>
-        <button type="button text-[#97B588] btn-text">
-         {t("notifications.markAllAsRead")}
-        </button>
+        <button type="button text-[#97B588] btn-text">Mark all as read</button>
        </div>
       </header>
       <div className="notification-list">

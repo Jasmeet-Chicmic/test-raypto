@@ -14,7 +14,6 @@ import {clearAuthToken} from "../../../store/slices/authSlice";
 import {useLogoutMutation} from "../../../store/api/authApi";
 import {truncateAddress} from "../../../utils/formatters";
 import {ROUTES} from "../../../constants/routes";
-import {useTranslation} from "react-i18next";
 import {ReactComponent as LIVE_SUPPORT} from "../../../assets/icons/live-support.svg?react";
 // Map menu labels to translation keys
 const LABEL_TO_TRANSLATION_KEY = {
@@ -35,7 +34,6 @@ const AccountDropdown = ({placement = "top"}) => {
  const dispatch = useAppDispatch();
  const navigate = useNavigate();
  const [logout, {isLoading: isLogoutLoading}] = useLogoutMutation();
- const {t} = useTranslation();
 
  const handleClose = () => {
   dispatch(setOpenDropdown(""));
@@ -74,11 +72,6 @@ const AccountDropdown = ({placement = "top"}) => {
   }
  };
 
- const getTranslatedLabel = (label) => {
-  const translationKey = LABEL_TO_TRANSLATION_KEY[label];
-  return translationKey ? t(translationKey) : label;
- };
-
  const renderOptionContent = (option) => {
   const Icon = option?.icon;
   const iconContent =
@@ -95,7 +88,7 @@ const AccountDropdown = ({placement = "top"}) => {
     }`}
    >
     <span className="menu-icon">{iconContent}</span>
-    <span className="menu-label">{getTranslatedLabel(option.label)}</span>
+    <span className="menu-label">{option.label}</span>
    </div>
   );
  };

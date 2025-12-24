@@ -1,5 +1,4 @@
 import React, {Fragment, useState, useEffect} from "react";
-import {useTranslation} from "react-i18next";
 
 import {SECTIONS} from "../../../assets/MockData/mockData";
 import DropdownOptions from "./DropdownOptions";
@@ -12,7 +11,6 @@ import IMAGES from "../../../assets/images";
 import {useNavigate} from "react-router-dom";
 import CasinoToggleButton from "./CasinoToggleButton";
 import LanguageSwitcher from "../../Common/LanguageSwitcher/LanguageSwitcher";
-import {getTranslationKey} from "../../../i18n/sidebarTranslations";
 import {useCasinoSections} from "../../../hooks/useCasinoSections";
 
 /**
@@ -32,7 +30,6 @@ const updateExpandGroup = (sections, groupName, isExpanded) => {
 
 const SideBar = () => {
  const navigate = useNavigate();
- const {t} = useTranslation();
  const dispatch = useAppDispatch();
  const {isTabletScreen, selectedOption, isSidebarOpen} = useAppSelector(
   (state) => state.ui
@@ -127,7 +124,7 @@ const SideBar = () => {
               handleDropdownClick(sectionIndex, optionIndex)
              }
              {...option}
-             text={t(getTranslationKey(option.text))}
+             text={option.text}
              isActive={option.sidebarUrl === selectedOption}
             />
            )}

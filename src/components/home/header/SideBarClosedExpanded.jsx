@@ -1,12 +1,10 @@
 import React, {useState, useEffect} from "react";
-import {useTranslation} from "react-i18next";
 import {SECTIONS} from "../../../assets/MockData/mockData";
 import {useAppSelector, useAppDispatch} from "../../../store/hooks";
 import {useNavigate} from "react-router-dom";
 import Divider from "../../Common/Divider/Divider";
 import {setSelectedOption} from "../../../store/slices/uiSlice";
 import {Tooltip} from "react-tooltip";
-import {getTranslationKey} from "../../../i18n/sidebarTranslations";
 import {useCasinoSections} from "../../../hooks/useCasinoSections";
 
 /**
@@ -24,7 +22,6 @@ const updateExpandGroup = (sections, groupName, isExpanded) => {
 };
 
 const SideBarClosedExpanded = () => {
- const {t} = useTranslation();
  const selectedOption = useAppSelector((state) => state.ui.selectedOption);
  const navigate = useNavigate();
  const dispatch = useAppDispatch();
@@ -123,7 +120,7 @@ const SideBarClosedExpanded = () => {
            opacity: option.isDisabled ? 0.5 : 1,
           }}
           data-tooltip-id="sidebar-tooltip"
-          data-tooltip-content={t(getTranslationKey(option.text))}
+          data-tooltip-content={option.text}
          >
           {renderIcon(option.icon, isActive)}
          </div>
@@ -138,7 +135,7 @@ const SideBarClosedExpanded = () => {
              }`}
              onClick={() => handleOptionClick(subOption.sidebarUrl)}
              data-tooltip-id="sidebar-tooltip"
-             data-tooltip-content={t(getTranslationKey(subOption.text))}
+             data-tooltip-content={subOption.text}
             >
              {renderIcon(
               subOption.icon,

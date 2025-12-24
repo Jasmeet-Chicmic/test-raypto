@@ -5,6 +5,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide Google Translate UI elements - toolbar, banner, and popups */
+.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover,
+.goog-text-highlight,
+.goog-te-menu-frame,
+.goog-te-gadget,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-aZ2wEe-OiiCO {
+  display: none !important;
+}
+
+/* Hide Google Translate iframe */
+iframe.goog-te-menu-frame,
+iframe.goog-te-banner-frame {
+  display: none !important;
+}
+
+/* Prevent body top margin/padding added by Google Translate */
+body {
+  top: 0 !important;
+}
+
+/* Hide the "Translated by Google" popup that appears on hover */
+.goog-te-ftab-float-frame {
+  display: none !important;
+}
+
+/* Reset any transform or position shift caused by Google Translate */
+.skiptranslate {
+  display: none !important;
+}
+
+/* Ensure page content is not shifted */
+body > .skiptranslate {
+  display: none !important;
+}
+
+/* Hide the Google Translate attribution */
+.goog-logo-link {
+  display: none !important;
+}
+
+/* Remove the dotted underline from translated text */
+font[style] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 @layer base {
   html {
     font-size: 15px;

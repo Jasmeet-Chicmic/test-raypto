@@ -2,7 +2,6 @@ import React from "react";
 import {Link} from "react-router-dom";
 import {StyledHoverableImgMainHome, StyledPlayingCount} from "./styles";
 import IMAGES from "../../../assets/images";
-import { useTranslation } from "react-i18next";
 
 const HoverableImgMainHome = ({
  src,
@@ -12,7 +11,6 @@ const HoverableImgMainHome = ({
  disabled = false,
  isMaintenance = false,
 }) => {
-  const { t } = useTranslation();
  const content = (
   <>
    <div className="game-slider">
@@ -38,13 +36,13 @@ const HoverableImgMainHome = ({
        </div>
       )} */}
 
-      {disabled ||isMaintenance && <div className="disabled-overlay"></div>}
+      {disabled || (isMaintenance && <div className="disabled-overlay"></div>)}
      </div>
     </StyledHoverableImgMainHome>
     <StyledPlayingCount>
      <span className="status-indicator"></span>
      <span className="count-number">{playingCount}</span>
-     <span className="playing-text">{t("home.playing")}</span>
+     <span className="playing-text">Playing</span>
     </StyledPlayingCount>
    </div>
   </>

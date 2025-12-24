@@ -1,141 +1,139 @@
-import { useFormik } from "formik";
-import React, { useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import {useFormik} from "formik";
+import React, {useEffect, useMemo, useState} from "react";
 import * as Yup from "yup";
 
 // assest
 
-import { ReactComponent as USER } from "../../../../assets/images/Frame (58).svg?react";
+import {ReactComponent as USER} from "../../../../assets/images/Frame (58).svg?react";
 import SocialMediaButton from "../../../Common/Buttons/SocialMediaButton/SocialMediaButton";
-import { StyleProfile } from "./styles";
+import {StyleProfile} from "./styles";
 
-import { ReactComponent as STEAM } from "../../../../assets/images/Frame (22).svg?react";
-import { ReactComponent as TWITCH } from "../../../../assets/images/Frame (23).svg?react";
-import { ReactComponent as METAMASK } from "../../../../assets/images/Frame (24).svg?react";
-import { ReactComponent as CHECKMARK } from "../../../../assets/images/checkmark.svg?react";
+import {ReactComponent as STEAM} from "../../../../assets/images/Frame (22).svg?react";
+import {ReactComponent as TWITCH} from "../../../../assets/images/Frame (23).svg?react";
+import {ReactComponent as METAMASK} from "../../../../assets/images/Frame (24).svg?react";
+import {ReactComponent as CHECKMARK} from "../../../../assets/images/checkmark.svg?react";
 import SwitchToggle from "../../../Common/SwitchToggle/SwitchToggle";
 import AccountPageTitle from "../Common/AccountPageTitle";
 import UserContainer from "./UserContainer";
 import ProfileDetailsForm from "./ProfileDetailsForm";
-import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
-import { setWalletProfile } from "../../../../store/slices/walletSlice";
-import { useAppKitAccount } from "@reown/appkit/react";
-import { markWalletProfileAsSkipped } from "../../../../utils/walletProfileStorage";
-import { useGetProfileQuery } from "../../../../store/api/userApi";
-import { toast } from "react-toastify";
+import {useAppDispatch, useAppSelector} from "../../../../store/hooks";
+import {setWalletProfile} from "../../../../store/slices/walletSlice";
+import {useAppKitAccount} from "@reown/appkit/react";
+import {markWalletProfileAsSkipped} from "../../../../utils/walletProfileStorage";
+import {useGetProfileQuery} from "../../../../store/api/userApi";
+import {toast} from "react-toastify";
 
 const normalizeProfileDetails = (profile) => ({
-  name: profile?.name ?? "",
-  email: profile?.email ?? "",
-  phoneNumber: profile?.phoneNumber ?? "",
+ name: profile?.name ?? "",
+ email: profile?.email ?? "",
+ phoneNumber: profile?.phoneNumber ?? "",
 });
 
 const Profile = () => {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const { address } = useAppKitAccount();
-  const [toastMessage, setToastMessage] = useState("");
-  const [localProfileDetails, setLocalProfileDetails] = useState({
-    name: "",
-    email: "",
-    phoneNumber: "",
-  });
-  const token = useAppSelector((state) => state.auth.token);
-  const { data: profileResponse } = useGetProfileQuery(undefined, {
-    skip: !token,
-    refetchOnMountOrArgChange: true,
-  });
-  const serverProfile = profileResponse?.data;
+ const dispatch = useAppDispatch();
+ const {address} = useAppKitAccount();
+ const [toastMessage, setToastMessage] = useState("");
+ const [localProfileDetails, setLocalProfileDetails] = useState({
+  name: "",
+  email: "",
+  phoneNumber: "",
+ });
+ const token = useAppSelector((state) => state.auth.token);
+ const {data: profileResponse} = useGetProfileQuery(undefined, {
+  skip: !token,
+  refetchOnMountOrArgChange: true,
+ });
+ const serverProfile = profileResponse?.data;
 
-  const displayToast = (message) => {
-    // setToastMessage(message);
+ const displayToast = (message) => {
+  // setToastMessage(message);
 
-    // // Clear the toast after a delay (e.g., 3000ms or 3 seconds)
-    // setTimeout(() => {
-    //   setToastMessage("");
-    // }, 3000);
-    toast.success(message);
-  };
+  // // Clear the toast after a delay (e.g., 3000ms or 3 seconds)
+  // setTimeout(() => {
+  //   setToastMessage("");
+  // }, 3000);
+  toast.success(message);
+ };
 
-  const [useRollbotAsAvatar, setUseRollbotAsAvatar] = useState(false);
-  const [isPrivateProfile, setIsPrivateProfile] = useState(false);
+ const [useRollbotAsAvatar, setUseRollbotAsAvatar] = useState(false);
+ const [isPrivateProfile, setIsPrivateProfile] = useState(false);
 
-  const walletProfile = useAppSelector((state) => {
-    if (!address) return null;
-    return state.wallet?.profiles?.[address.toLowerCase()] ?? null;
-  });
+ const walletProfile = useAppSelector((state) => {
+  if (!address) return null;
+  return state.wallet?.profiles?.[address.toLowerCase()] ?? null;
+ });
 
-  useEffect(() => {
-    if (serverProfile) {
-      const normalized = normalizeProfileDetails(serverProfile);
-      setLocalProfileDetails(normalized);
-      if (address) {
-        dispatch(
-          setWalletProfile({
-            address,
-            profile: normalized,
-          })
-        );
-      }
-    }
-  }, [serverProfile, address, dispatch]);
+ useEffect(() => {
+  if (serverProfile) {
+   const normalized = normalizeProfileDetails(serverProfile);
+   setLocalProfileDetails(normalized);
+   if (address) {
+    dispatch(
+     setWalletProfile({
+      address,
+      profile: normalized,
+     })
+    );
+   }
+  }
+ }, [serverProfile, address, dispatch]);
 
-  const profileDetailsValues = useMemo(() => {
-    if (walletProfile) {
-      return normalizeProfileDetails(walletProfile);
-    }
+ const profileDetailsValues = useMemo(() => {
+  if (walletProfile) {
+   return normalizeProfileDetails(walletProfile);
+  }
 
-    return localProfileDetails;
-  }, [walletProfile, localProfileDetails]);
+  return localProfileDetails;
+ }, [walletProfile, localProfileDetails]);
 
-  const handleProfileDetailsSubmit = async (values) => {
-    const normalizedValues = normalizeProfileDetails(values);
-    if (address) {
-      dispatch(
-        setWalletProfile({
-          address,
-          profile: normalizedValues,
-        })
-      );
-      markWalletProfileAsSkipped(address);
-    }
-    setLocalProfileDetails(normalizedValues);
-    displayToast(t("account.profile.detailsSaved"));
-  };
+ const handleProfileDetailsSubmit = async (values) => {
+  const normalizedValues = normalizeProfileDetails(values);
+  if (address) {
+   dispatch(
+    setWalletProfile({
+     address,
+     profile: normalizedValues,
+    })
+   );
+   markWalletProfileAsSkipped(address);
+  }
+  setLocalProfileDetails(normalizedValues);
+  displayToast("Profile details saved.");
+ };
 
-  const usernameValidationSchema = Yup.object().shape({
-    name: Yup.string()
-      .min(3, t("account.profile.validation.usernameMin"))
-      .required(t("account.profile.validation.usernameRequired")),
-  });
+ const usernameValidationSchema = Yup.object().shape({
+  name: Yup.string()
+   .min(3, "Username must be at least 3 characters")
+   .required("Username is required"),
+ });
 
-  // Formik hook for handling form state and validation
-  const formik = useFormik({
-    initialValues: {
-      name: "",
-    },
-    validationSchema: usernameValidationSchema,
-    onSubmit: (values, { resetForm }) => {
-      // Handle form submission logic here
-      displayToast(t("account.profile.usernameChanged"));
-      resetForm();
-    },
-  });
+ // Formik hook for handling form state and validation
+ const formik = useFormik({
+  initialValues: {
+   name: "",
+  },
+  validationSchema: usernameValidationSchema,
+  onSubmit: (values, {resetForm}) => {
+   // Handle form submission logic here
+   displayToast("Username changed successfully.");
+   resetForm();
+  },
+ });
 
-  return (
-    <StyleProfile>
-      <AccountPageTitle icon={USER} title={t("account.profile.title")} />
+ return (
+  <StyleProfile>
+   <AccountPageTitle icon={USER} title="Profile" />
 
-      <UserContainer />
-      <div className="section-container">
-        <h3 className="section-title text-[#97B588]">{t("account.profile.details")}</h3>
-        <ProfileDetailsForm
-          initialValues={profileDetailsValues}
-          onSubmit={handleProfileDetailsSubmit}
-          submitLabel={t("account.profile.saveDetails")}
-        />
-      </div>
-      {/* <div className="section-container">
+   <UserContainer />
+   <div className="section-container">
+    <h3 className="section-title text-[#97B588]">Profile Details</h3>
+    <ProfileDetailsForm
+     initialValues={profileDetailsValues}
+     onSubmit={handleProfileDetailsSubmit}
+     submitLabel="Save Details"
+    />
+   </div>
+   {/* <div className="section-container">
         <h3 className="section-title">Profile Settings</h3>
         <form onSubmit={formik.handleSubmit}>
           <div>
@@ -198,7 +196,7 @@ const Profile = () => {
         </div>
       </div> */}
 
-      {/* <div className="section-container">
+   {/* <div className="section-container">
         <h3 className="section-title">Link Account</h3>
         <div className="social-media">
           <STEAM className="svg" style={{ marginRight: "12px" }} />
@@ -224,9 +222,9 @@ const Profile = () => {
           <SocialMediaButton socialIcon={METAMASK} socialName={"Metamask"} />
         </div>
       </div> */}
-      {toastMessage && <div className="toast">{toastMessage}</div>}
-    </StyleProfile>
-  );
+   {toastMessage && <div className="toast">{toastMessage}</div>}
+  </StyleProfile>
+ );
 };
 
 export default Profile;

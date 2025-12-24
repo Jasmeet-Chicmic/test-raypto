@@ -1,5 +1,4 @@
 import React from "react";
-import {useTranslation} from "react-i18next";
 
 //components
 
@@ -13,20 +12,18 @@ import LazyRender from "../../Common/LazyRender/LazyRender";
 import {GAME_TYPES} from "../../../constants/constants";
 
 const MainHome = ({update}) => {
- const {t} = useTranslation();
-
  const steps = [
   {
    number: "01",
-   text: t("home.registerAccount"),
+   text: "Register Account",
   },
   {
    number: "02",
-   text: t("home.makeDeposit"),
+   text: "Make a Deposit and Play",
   },
   {
    number: "03",
-   text: t("home.receiveRewards"),
+   text: "Receive Rewards",
   },
  ];
 
@@ -45,11 +42,11 @@ const MainHome = ({update}) => {
 
      {/* image area frame main */}
 
-     <LiveWinsSection title={t("home.liveWins")} hasFilters={true} />
+     <LiveWinsSection title="Live wins" hasFilters={true} />
 
      {/* casino view - Recently Played renders immediately for good FCP */}
      <CasinoSection
-      title={t("home.recentlyPlayed")}
+      title="Recently Played"
       showRecommended={false}
       showArrows={false}
       casinoGames={[
@@ -93,7 +90,7 @@ const MainHome = ({update}) => {
 
      <LazyRender minHeight="300px">
       <CasinoSection
-       title={t("home.favouriteGames")}
+       title="Favourites Games"
        showRecommended={false}
        showArrows={true}
       />
