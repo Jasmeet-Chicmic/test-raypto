@@ -26,6 +26,7 @@ const WalletConnectionModal = ({buttonText}) => {
  const [login] = useLoginMutation();
  const token = useAppSelector((state) => state.auth.token);
  const isLoggingIn = useRef(false);
+ const hasAttemptedLogin = useRef(false);
  const tempToken = useAppSelector((state) => state.auth.tempToken);
 
  // Modal states
@@ -54,6 +55,7 @@ const WalletConnectionModal = ({buttonText}) => {
    if (!walletAddress || isLoggingIn.current) return;
 
    isLoggingIn.current = true;
+   hasAttemptedLogin.current = true;
    dispatch(setLoader(true));
 
    try {
@@ -95,6 +97,8 @@ const WalletConnectionModal = ({buttonText}) => {
     }
    } catch (error) {
     console.error("Login failed:", error);
+    // Optionally disconnect on login failure
+    // disconnectWallet();
    } finally {
     isLoggingIn.current = false;
     dispatch(setLoader(false));
@@ -103,39 +107,65 @@ const WalletConnectionModal = ({buttonText}) => {
   [dispatch, login, showProfileIfNeeded]
  );
 
- // Subscribe to AppKit connect event
+ // Handle wallet connection on mount (for already connected wallets)
+ useEffect(() => {
+  if (
+   isConnected &&
+   address &&
+   !token &&
+   !tempToken &&
+   !hasAttemptedLogin.current
+  ) {
+   console.log("Wallet already connected on mount, logging in...");
+   doLogin(address);
+  }
+ }, [isConnected, address, token, tempToken, doLogin]);
+
+ // Subscribe to AppKit connect events
  useEffect(() => {
   const unsubscribe = appKitClient?.subscribeEvents?.((event) => {
-   if (
-    event?.data?.event === "CONNECT_SUCCESS" &&
-    address &&
-    !token &&
-    !tempToken
-   ) {
-    doLogin(address);
+   if (event?.data?.event === "CONNECT_SUCCESS") {
+    // Small delay to ensure address is available
+    setTimeout(() => {
+     if (address && !token && !tempToken && !hasAttemptedLogin.current) {
+      console.log("CONNECT_SUCCESS event, logging in...");
+      doLogin(address);
+     }
+    }, 100);
    }
   });
 
   return () => {
    unsubscribe?.();
   };
- }, [address, token, doLogin, tempToken]);
+ }, [address, token, tempToken, doLogin]);
 
- // Handle 2FA success - token is already set by TwoFactorLogin component
+ // Reset login attempt flag when wallet disconnects
+ useEffect(() => {
+  if (!isConnected) {
+   hasAttemptedLogin.current = false;
+  }
+ }, [isConnected]);
+
+ // Handle 2FA success
  const handle2FASuccess = useCallback(() => {
   set2FAModalOpen(false);
-  // Show profile modal if not skipped
   showProfileIfNeeded(address);
  }, [address, showProfileIfNeeded]);
 
  // Handle 2FA cancel
- const handle2FAClose = useCallback((isCancel) => {
-  set2FAModalOpen(false);
-  if (isCancel) {
-   disconnectWallet();
-   dispatch(setTempToken(null));
-  }
- }, []);
+ const handle2FAClose = useCallback(
+  (isCancel) => {
+   set2FAModalOpen(false);
+   if (isCancel) {
+    // Don't reset hasAttemptedLogin here - let the disconnect effect handle it
+    // This prevents login from being triggered again before disconnect completes
+    dispatch(setTempToken(null));
+    disconnectWallet();
+   }
+  },
+  [dispatch]
+ );
 
  // Handle profile skip
  const handleProfileSkip = useCallback(() => {
